@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTIMENT ANALYSIS</title>
+
+     <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1a1a2e;
+            color: white;
+            padding: 30px;
+        }
+
+        h1, h2 {
+            color: #e94560;
+        }
+
+        input {
+            padding: 10px;
+            width: 300px;
+            border-radius: 5px;
+            border: none;
+            margin-right: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #e94560;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #c73652;
+        }
+
+        /* Results table */
+        table {
+            border-collapse: collapse;
+            margin-top: 20px;
+            width: 400px;
+        }
+
+        td, th {
+            padding: 10px 15px;
+            border: 1px solid #e94560;
+        }
+
+        /* History table */
+        #history table {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #history th {
+            background-color: #e94560;
+            color: white;
+        }
+
+        #history tr:hover {
+            background-color: #16213e;
+        }
+    </style>
+
+
+</head>
+<body>
+
+    <h1>Hey this website is use for analysis of the sentiment </h1>
+    <input type="text" id="product" placeholder="Enter product Name">
+    <button onclick="analyze()">Analyze</button>
+    <br><br>
+
+
+    <table>
+    <tr>
+        <td>Product Name:</td>
+        <td id="productName"></td>
+    </tr>
+    <tr>
+        <td>Positive Reviews:</td>
+        <td id="positive"></td>
+    </tr>
+    <tr>
+        <td>Negative Reviews:</td>
+        <td id="negative"></td>
+    </tr>
+    <tr>
+        <td>Neutral Reviews:</td>
+        <td id="neutral"></td>
+    </tr>
+    <tr>
+        <td>VERDICT:</td>
+        <td id="verdict"></td>
+    </tr>
+</table>
+
+    
+
+
+    <h2>Recent Searches</h2>
+    <div id="history"></div>
+
+    <script>
+        async function analyze() {
+            const product=document.getElementById('product').value
+            if(!product){
+                alert('Please Enter the Product Name')
+                return 
+            }
+            
+            const responce=await fetch('http://127.0.0.1:5000/analyze', {
+                method:'POST',
+                headers:{'Content-Type' : 'application/json'},
+                body: JSON.stringify({product:product})
+
+            })
+
+            const data=await responce.json()
+             document.getElementById('productName').textContent = data.product
+            document.getElementById('positive').textContent = data.positive
+            document.getElementById('negative').textContent = data.negative
+            document.getElementById('neutral').textContent = data.neutral
+            document.getElementById('verdict').textContent = data.verdict
+
+            loadHistory()
+        }
+
+        async function loadHistory() {
+            const response = await fetch('http://127.0.0.1:5000/history')
+            const data = await response.json()
+
+            let html = '<table border="1"><tr><th>Product</th><th>Verdict</th><th>Positive</th><th>Negative</th><th>Neutral</th></tr>'
+            data.history.forEach(item => {
+                html += `<tr>
+                    <td>${item.product}</td>
+                    <td>${item.verdict}</td>
+                    <td>${item.positive}</td>
+                    <td>${item.negative}</td>
+                    <td>${item.neutral}</td>
+                </tr>`
+            })
+            html += '</table>'
+            document.getElementById('history').innerHTML = html
+        }
+
+        loadHistory()
+
+        setInterval(loadHistory, 5000)
+
+
+    </script>
+
+    
+</body>
+</html>
