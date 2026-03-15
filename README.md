@@ -45,7 +45,7 @@ sentiment-analysis/
 ├── sentiment.py        ← Flask backend + AI logic
 ├── index.html          ← Frontend UI
 ├── requirements.txt    ← Python dependencies
-├── .env                ← API keys (never commit!)
+├── .env                ← API keys
 ├── .gitignore          ← Ignores .env
 └── README.md           ← This file
 ```
